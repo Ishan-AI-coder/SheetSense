@@ -45,6 +45,42 @@ At a high level, the system is designed to securely bridge the gap between an LL
 
 Here is how data flows through the **five main pipelines** of the application:
 
+
+```mermaid
+graph TD
+    %% Ingestion Pipeline
+    A["📄 User Uploads CSV/XLSX"] --> B{"Streamlit Cache"}
+    B --> C["Pandas DataFrame"]
+    C --> D["Pre-compute Describe & Nulls"]
+    
+    %% Summarization
+    D --> E["Summarization Agent"]
+    E --> F["Markdown Report"]
+
+    %% Q&A Pipeline
+    G["👤 User Question"] --> H["Q&A Agent"]
+    H -->|"Tool Call: query_dataframe"| I["Pandas Eval Engine"]
+    I -->|"Exact Value"| H
+    H --> J["✅ Grounded Data Answer"]
+
+    %% Plotting Pipeline
+    K["👤 User Requests Chart"] --> L["Plotting Agent"]
+    L -->|"Generates Python"| M["Regex Code Sanitizer"]
+    M --> N{"Sandboxed exec()"}
+    N -->|"Matplotlib"| O["Static Plot Render"]
+    N -->|"Plotly"| P["Interactive Plot Render"]
+
+    %% Plot Q&A
+    O --> Q["Plot-Specific Q&A Agent"]
+    P --> Q
+    Q -->|"Tool Call: query_plot_data"| I
+
+    %% Styling
+    style B fill:#f9f,stroke:#333,stroke-width:2px
+    style I fill:#f96,stroke:#333,stroke-width:2px
+    style N fill:#f66,stroke:#333,stroke-width:2px
+```
+
 ### 1. Data Ingestion & Pre-processing
 
 Everything starts when the user provides the raw data.
@@ -173,40 +209,6 @@ Once a chart is on the screen, a parallel memory system kicks in.
 - **Sub-Agent Routing**: If the user asks a question about the currently displayed chart, the query is routed to a specialized Plot-Specific Q&A Agent.
 - **Contextual Evaluation**: This agent can use tools like `query_plot_data` to interact with the Pandas engine again, ensuring answers directly relate to the data currently visualized on the screen.
 
-```mermaid
-graph TD
-    %% Ingestion Pipeline
-    A["📄 User Uploads CSV/XLSX"] --> B{"Streamlit Cache"}
-    B --> C["Pandas DataFrame"]
-    C --> D["Pre-compute Describe & Nulls"]
-    
-    %% Summarization
-    D --> E["Summarization Agent"]
-    E --> F["Markdown Report"]
-
-    %% Q&A Pipeline
-    G["👤 User Question"] --> H["Q&A Agent"]
-    H -->|"Tool Call: query_dataframe"| I["Pandas Eval Engine"]
-    I -->|"Exact Value"| H
-    H --> J["✅ Grounded Data Answer"]
-
-    %% Plotting Pipeline
-    K["👤 User Requests Chart"] --> L["Plotting Agent"]
-    L -->|"Generates Python"| M["Regex Code Sanitizer"]
-    M --> N{"Sandboxed exec()"}
-    N -->|"Matplotlib"| O["Static Plot Render"]
-    N -->|"Plotly"| P["Interactive Plot Render"]
-
-    %% Plot Q&A
-    O --> Q["Plot-Specific Q&A Agent"]
-    P --> Q
-    Q -->|"Tool Call: query_plot_data"| I
-
-    %% Styling
-    style B fill:#f9f,stroke:#333,stroke-width:2px
-    style I fill:#f96,stroke:#333,stroke-width:2px
-    style N fill:#f66,stroke:#333,stroke-width:2px
-```
 
 # 🎬 Complete Project Demo
 
