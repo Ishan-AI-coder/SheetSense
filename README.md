@@ -208,6 +208,22 @@ graph TD
     style N fill:#f66,stroke:#333,stroke-width:2px
 ```
 
+# 🎬 Complete Project Demo
+
+<p align="center">
+
+<a href="https://youtu.be/divYDU1m_gA">
+<img src="SheetSense_thumbnail.png" width="85%" alt="Watch Full Demo">
+</a>
+
+<br><br>
+
+## ▶️ Click the image above to watch the complete walkthrough
+
+</p>
+
+---
+
 # 📁  Project Folder Structure
 
 ```plaintext
